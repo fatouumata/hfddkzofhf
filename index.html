@@ -267,6 +267,17 @@
       .dock-btn { border-radius: 9999px; padding: 7px 6px; }
       .dock-label { font-size: 12px; }
     }
+    html.in-embed body { padding-bottom: 32px; }
+    html.in-embed .app-dock {
+      position: sticky; top: 6px; left: auto; right: auto; bottom: auto; transform: none;
+      width: 100%; max-width: none; border-radius: 22px;
+      border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--border));
+      padding: 6px 8px;
+      box-shadow: 0 12px 26px -16px color-mix(in srgb, var(--foreground) 22%, transparent);
+    }
+    html.in-embed .nav-wrap { position: static; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 0; padding-top: 4px; padding-bottom: 2px; }
+    html.in-embed #breath-modal, html.in-embed #onboarding-modal { align-items: flex-start; padding-top: 24px; }
+    html.in-embed #toast, html.in-embed #audio-mini-bar { bottom: 16px; }
     #toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
     #audio-mini-bar { bottom: calc(78px + env(safe-area-inset-bottom)); }
     html.night-mode { filter: brightness(.66) sepia(.42) saturate(.85); }
@@ -329,7 +340,7 @@
       <svg class="spark spark-b" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c.6 6.2 2.8 9.4 12 12-9.2 2.6-11.4 5.8-12 12-.6-6.2-2.8-9.4-12-12C9.2 9.4 11.4 6.2 12 0z"/></svg>
       <svg class="spark spark-c" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c.6 6.2 2.8 9.4 12 12-9.2 2.6-11.4 5.8-12 12-.6-6.2-2.8-9.4-12-12C9.2 9.4 11.4 6.2 12 0z"/></svg>
       <div class="relative min-w-0">
-        <div class="text-xs uppercase tracking-[0.22em] text-[var(--primary)] font-medium mb-2">Atelier Glow Up · 100 jours</div>
+        <div class="text-xs uppercase tracking-[0.22em] text-[var(--primary)] font-medium mb-2">Atelier Glow Up · 100 jours · v8</div>
         <h1 class="font-editorial brand-title">Allure <em>Maman</em></h1>
         <div class="brand-rule" aria-hidden="true"></div>
         <p id="header-motto" class="font-editorial italic text-sm sm:text-base text-[var(--muted-foreground)] max-w-md leading-relaxed">Douce avec toi, exigeante avec tes habitudes. Belle à ton rythme, chaque jour un peu plus.</p>
@@ -345,6 +356,32 @@
         </div>
       </div>
     </header>
+
+    <!-- Barre de navigation 5 grands univers (dock bas sur iPhone, barre haute en aperçu) -->
+    <nav id="app-dock" aria-label="Navigation principale" class="app-dock">
+      <div class="app-dock-inner">
+        <button type="button" data-group="home" class="dock-btn" aria-current="page">
+          <span class="dock-icon" aria-hidden="true">✦</span>
+          <span class="dock-label">Aujourd'hui</span>
+        </button>
+        <button type="button" data-group="plan" class="dock-btn">
+          <span class="dock-icon" aria-hidden="true">🏆</span>
+          <span class="dock-label">100 Jours</span>
+        </button>
+        <button type="button" data-group="nourish" class="dock-btn">
+          <span class="dock-icon" aria-hidden="true">🥗</span>
+          <span class="dock-label">Assiette</span>
+        </button>
+        <button type="button" data-group="allure" class="dock-btn">
+          <span class="dock-icon" aria-hidden="true">🌹</span>
+          <span class="dock-label">Féminité</span>
+        </button>
+        <button type="button" data-group="me" class="dock-btn">
+          <span class="dock-icon" aria-hidden="true">🌙</span>
+          <span class="dock-label">Moi</span>
+        </button>
+      </div>
+    </nav>
 
     <!-- Sticky Nav -->
     <div id="subnav-wrap" class="nav-wrap -mx-4 sm:-mx-6 px-4 sm:px-6 py-2">
@@ -1496,21 +1533,21 @@
           </div>
           <p id="audio-live-line" class="font-editorial italic text-base sm:text-xl leading-relaxed min-h-[3.5rem] flex items-center justify-center px-1"></p>
           <div class="space-y-1.5">
-            <div class="w-full h-1.5 rounded-full bg-[var(--card)] overflow-hidden">
-              <div id="audio-progress" class="h-full rounded-full bg-[var(--primary)] transition-all duration-300" style="width:0%"></div>
-            </div>
+            <input id="audio-seek" type="range" min="0" max="1000" value="0" aria-label="Position dans l'audio" class="w-full cursor-pointer" />
             <div class="flex flex-wrap items-center justify-between gap-1 text-xs text-[var(--muted-foreground)] tabular-nums">
-              <span id="audio-line-pos">Prêt à écouter</span>
-              <span id="audio-mode-note"></span>
+              <span id="audio-line-pos">00:00 / 00:00</span>
+              <span id="audio-mode-note">Voix douce studio</span>
             </div>
           </div>
         </div>
 
+        <p id="audio-diag" class="hidden text-xs soft-surface px-3.5 py-2.5 text-center leading-relaxed"></p>
+
         <!-- Controls -->
         <div class="flex flex-wrap items-center justify-center gap-2.5">
-          <button type="button" id="btn-audio-prev" class="px-3.5 py-2.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer" aria-label="Phrase précédente">◀ Phrase</button>
+          <button type="button" id="btn-audio-prev" class="px-3.5 py-2.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer" aria-label="Reculer de 10 secondes">↺ −10 s</button>
           <button type="button" id="btn-audio-play" class="px-6 py-3 text-xs sm:text-sm font-medium rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer min-w-[140px]">▶ Écouter</button>
-          <button type="button" id="btn-audio-next" class="px-3.5 py-2.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer" aria-label="Phrase suivante">Phrase ▶</button>
+          <button type="button" id="btn-audio-next" class="px-3.5 py-2.5 text-xs font-medium rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer" aria-label="Avancer de 10 secondes">+10 s ↻</button>
           <button type="button" id="btn-audio-stop" class="px-3.5 py-2.5 text-xs font-medium rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] cursor-pointer">■ Stop</button>
         </div>
 
@@ -1518,20 +1555,23 @@
         <div class="space-y-2.5 border-t border-[var(--card-border)] pt-4">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="font-medium text-[var(--muted-foreground)]">Ambiance sonore douce</span>
-            <button type="button" id="btn-ambient-solo" aria-pressed="false" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Écouter l'ambiance seule</button>
+            <div class="flex items-center gap-3">
+              <button type="button" id="btn-audio-test" class="text-xs font-medium text-[var(--primary)] hover:underline cursor-pointer">🔊 Tester le son</button>
+              <button type="button" id="btn-ambient-solo" aria-pressed="false" class="text-xs text-[var(--link)] hover:underline cursor-pointer">Ambiance seule</button>
+            </div>
           </div>
           <div id="audio-ambient-pills" class="flex flex-wrap gap-1.5"></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <label class="soft-surface px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs">
               <span class="text-[var(--muted-foreground)] whitespace-nowrap">Volume ambiance</span>
-              <input id="audio-ambient-vol" type="range" min="0" max="100" step="5" value="40" class="flex-1 min-w-0 cursor-pointer" />
+              <input id="audio-ambient-vol" type="range" min="0" max="100" step="5" value="28" class="flex-1 min-w-0 cursor-pointer" />
             </label>
             <label class="soft-surface px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
               <span class="text-[var(--muted-foreground)] whitespace-nowrap">Rythme voix</span>
               <select id="audio-rate" class="px-2.5 py-1 text-xs rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
-                <option value="0.82">Lent · apaisant</option>
-                <option value="0.93" selected>Doux · naturel</option>
-                <option value="1.04">Tonique · boost</option>
+                <option value="0.9">Lent · cocooning</option>
+                <option value="1" selected>Naturel · studio</option>
+                <option value="1.1">Dynamique · boost</option>
               </select>
             </label>
           </div>
@@ -1898,32 +1938,6 @@
         </div>
       </div>
     </div>
-
-    <!-- Barre de navigation basse façon app iPhone (5 grands univers) -->
-    <nav id="app-dock" aria-label="Navigation principale" class="app-dock">
-      <div class="app-dock-inner">
-        <button type="button" data-group="home" class="dock-btn" aria-current="page">
-          <span class="dock-icon" aria-hidden="true">✦</span>
-          <span class="dock-label">Aujourd'hui</span>
-        </button>
-        <button type="button" data-group="plan" class="dock-btn">
-          <span class="dock-icon" aria-hidden="true">🏆</span>
-          <span class="dock-label">100 Jours</span>
-        </button>
-        <button type="button" data-group="nourish" class="dock-btn">
-          <span class="dock-icon" aria-hidden="true">🥗</span>
-          <span class="dock-label">Assiette</span>
-        </button>
-        <button type="button" data-group="allure" class="dock-btn">
-          <span class="dock-icon" aria-hidden="true">🌹</span>
-          <span class="dock-label">Féminité</span>
-        </button>
-        <button type="button" data-group="me" class="dock-btn">
-          <span class="dock-icon" aria-hidden="true">🌙</span>
-          <span class="dock-label">Moi</span>
-        </button>
-      </div>
-    </nav>
 
   </div>
 
@@ -2472,9 +2486,9 @@
         audioFavs: ["au-femme-dabord", "au-tetee-nuit"],
         audioListened: {},
         audioCustom: [],
-        audioAmbient: "pad",
-        audioAmbientVol: 40,
-        audioRate: "0.93",
+        audioAmbient: "none",
+        audioAmbientVol: 28,
+        audioRate: "1",
         audioAutoNext: false,
         audioVoice: "",
         solarDone: {},
@@ -4662,10 +4676,10 @@
     ];
 
     const AUDIO_AMBIENTS = [
-      { id: "pad", label: "✨ Harmoniques dorées" },
-      { id: "rain", label: "🌧 Pluie douce" },
-      { id: "breath", label: "🌊 Souffle 4–6" },
-      { id: "none", label: "🔇 Voix seule" }
+      { id: "none", label: "🎙️ Voix studio pure" },
+      { id: "rain", label: "🌧 Pluie feutrée" },
+      { id: "pad", label: "✨ Nuage doux" },
+      { id: "breath", label: "🌊 Vagues 4–6" }
     ];
 
     const AUDIO_LIBRARY = [
@@ -4936,20 +4950,51 @@
       }
     ];
 
-    // ---- Web Audio API Engine (100% offline, warm & silky) ----
+    // ---- Web Audio API + HTML5 iOS Unlock Engine (audible même en mode silencieux iPhone) ----
+    const CHIME_WAV_URI = "data:audio/wav;base64,UklGRjQOAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YRAOAACAgIGCgoKAf318e3x9fn9/gIGDhYiJiIR+d3BsbXN8h5GWlpGIfnVvbnB1eXx/gIOHjZKWlI2BcWNZWGJziJyoq6SUgnFlYWRrc3l9gISJkpqhoZmIcVpJRE5kgqC3v7ili3FfVldganR7f4SKlKCrrqaTdlc9MThRd5++zsq2l3deUE9XZHB4foKJkp+qsKybf19DMzVJa5O1ycy8oIBlVE9VYG12fYGGj5qmrq2hiGpMODRDYYerw8vBqIptWVFTXWp0e4CEi5airK6lkHRVPjU+V3ugvMnEsJN1X1NTW2dyeX6DiZKeqK2ol31fRTg7T3CVtMXGtpt+ZVZTWWRveH2Bho+apayqnYVoTTw6SWaJqsDGu6OGbFpUV2FsdnyAhIuVoamqoY1yVkE6RF1+oLrFvqqPdF9VVl5pc3p/g4mSnaaqpJR7X0c8QVV0lrLCwLCXfGVYVlxmcXl+gYaOmaOpppmDZ08/P05qjKq9wbWfhGtcVlpkbnd8gIWLlZ+np56KcFZEP0ligqG4wLmli3JgWFlhbHV7f4OJkZykp6GQeF9KQEZaeJexvrurk3plWllfaXN6foKHjpihpqOWgGdQQ0RUbo6purywmoFrXVldZnB4fYGFi5SepaSah29XR0NOZoShtby0oYhxYVpcZG52fH+DiZGboqSejndfTERLX3uYr7q3p5B4ZlxcYmt0e3+Ch46XoKSgk35mUkZJWHKPqLe4q5Z/a19cYGlyeX6BhYuUnaOhl4VuWEpIU2qGobO4r52GcWJdX2dwd3yAg4mRmqGim4t1X05IT2N+ma62sqKMd2ZeXmVtdnt/goeOl56hnZB8ZlNKTV12kae0s6eTfWtgXmNrdHp+gYWLk5ygn5SDbVlNTFhuiKGwtKuZg3BjX2Jpcnh9gIOJkJmfn5iIdF9QTFRngJmss66einZnYGFnb3d8f4KHjpadn5qNe2ZVTVFheJKmsa+jkHtrYmFlbXV7foGFi5OanpySgWxaT1BccYqgrrCnlYFwZGFka3N5fYCEiZCYnZ2VhnNgU09Ya4KaqrCqm4d1aGJjaXF4fH+Ch42Vm52Yi3lmV1BVZXuTpa6sn416a2NjaG92e3+BhYuSmZyaj39sW1JUYHSLoKyso5KAb2ZjZm11en6AhImQl5ubk4RyYVVTXG6EmqisppeFdGhkZmxzeX2AgoeNlJqblYl4ZlhTWWh9k6SrqJyKeWxlZWpxd3x/gYWLkpibl419bF1VV2N3jZ+pqZ+Pfm9nZWlvdnt+gYSJj5aamJCCcWFXVl9xhpmmqaKUg3RpZWhtdHp9gIOHjZOYmZOHd2ZaVlxrgJSiqKWYiHhsZmdscnh9f4KFi5GXmZWLfGxeV1pneY6ep6acjX1vaGdrcXd8foGEiI+VmJaOgXFiWVljdIeZpKafkYFzamdqb3V7foCDh4yTl5eRhXZnXFlgboGUoaahloZ3bWhpbnR5fX+ChYqQlZeTiXtsX1peanuOnaWjmYt8cGlpbHJ4fH+BhIiOlJeUjH9wY1tcZnaJmaKjnI+Ac2tpa3F3e36Ag4eMkpaVj4R1Z15cY3GDlKCjnpOEd21pa291en2AgoWKkJSVkYd6bGFcYWx9j5yioJaJe3Bqam50eX1/gYSIjpOVk4t+cGReX2l4iZihoZmNf3Nsam1yeHx+gIOHjJGUk42CdWhgX2ZzhJSeoZyQg3Zua2xxdnt+gIKFio+TlI+GeWxiX2Nvf4+boJ2Uh3pwbGxwdXp9f4GEiI2SlJGJfXBlYGJreoqYn56Xi35zbWxvdHl8f4CDh4uQk5KMgXRoYWFodYWUnZ6ZjoF2b2xucnd7foCChYqPkpKOhHhsY2FmcYCPmp6bkYV5cW1tcXZ6fX+BhIiNkZKPh3xwZmJkbnyLl52clIl9c25tcHV5fX+Bg4aLkJKQioB0aWNja3eGk5ucl4yAdm9tb3R4fH6AgoWJjpGRjIN4bGVjaHOCj5mcmI+EeXFub3N3e35/gYSIjJCRjoZ7cGdkZ3B9i5abmZKHfHNvb3J2en1/gYOGi4+Rj4l/dGplZm15h5OampSKf3Zwb3F1eXx/gIKFiY2Qj4uCd21mZWt1g4+YmpaNgnhyb3B0eHx+gIGEiIyPkIyFe3BoZWlyf4yVmZeQhnt0cHBzd3t+f4GDhoqOkI2HfnNrZmhve4iSmJiSiX52cXBydnp9f4CChYmNj46JgXdtZ2dtd4SPl5iUi4F4cnBxdXl8foCBhIeLjo6LhHpwaWdrdICMlJiVjoR7dHFxdHh7fn+Bg4aKjY6Mhn1za2hqcXyIkpeWkId+dnJxc3d7fX+AgoWJjI6NiIB2bmlpb3mFj5WWkoqAeHNxc3Z6fX+AgYSHi42NioN6cWppbXaBjJSWk4yDenRycnV5fH5/gYOGio2Ni4V8c2xpbHN9iZGVlI6GfXZycnR4e35/gIKFiIyNjId/dm5qa3F6hY+UlZCIgHhzcnR3en1/gIGEh4qNjImCeXFram93goyTlZKLgnp1cnN2eXx+gIGDhomMjIqEfHNta210f4mRlJONhXx2c3N1eXx+f4CChYiLjIuGf3Zva2xye4aOk5OPh394dHN1eHt9f4CBhIeKjIuIgXlxbGxweYOMkpOQiYF6dXN0d3p9f4CBg4aJi4uJg3t0bmxvdoCJkJORi4R8dnR0dnl8fn+AgoWIiouKhX52cG1udH2GjpKSjYZ+eHR0dnl7fn+AgoSHiouKh4B5cm1tcnqDjJGSjoiAenV0dXh7fX+AgYOGiYuLiIJ7dG9tcHeAiY+Sj4qDfHd0dXd6fX5/gYKFh4qLiYR9dnBub3V+ho6RkIyFfnh1dXd5fH5/gIKEhomKiYZ/eHJub3N7hIuQkI2HgHp2dXZ5e31/gIGDhYiKioeBe3Rwb3J5gYmPkI6Jgnt3dXZ4e31/gIGChYeJioiDfXZxb3F3foeNkI+KhH14dnZ3enx+f4CChIaJiomFf3hzb3B1fISLj4+Mhn96dnZ3eXx+f4CBg4WIiYmGgXp0cHBzeoKJjo+Nh4F7d3Z2eXt9f4CBgoSHiYmHg3x2cnByeH+HjY+OiYN9eHZ2eHt9fn+AgoSGiImIhH54c3Bxdn2Fi46OioV/end2eHp8fn+AgYOFh4mIhYB6dXFxdXuCiY2OjIaAe3h2d3l8fn+AgYKEh4iIhoJ8dnJxc3mAh4yOjIiCfXh3d3l7fX9/gIKEhoiIh4N+eHNxc3d+hYuNjYmEfnp3d3h6fX5/gIGDhYeIh4SAenVycnZ8g4mNjYqFgHt4d3h6fH5/gIGChIaIiIWBfHdzcnV6gYeLjYuHgXx5d3h5fH1/gICCg4aHiIaDfnh0cnR4foWKjYyIg356eHh5e31+f4CBg4WHiIeEf3p1c3N3fYOJjIyJhX97eHh5enx+f4CBgoSGh4eFgXx3dHN2e4GHi4yKhoF8eXh4enx+f4CAgoOFh4eGgn14dHN1eX+FioyLh4J+enh4ent9f3+AgYOFhoeGg396dnR0eH2DiIuLiIR/e3l4eXt9fn+AgYKEhoeGhIB7d3R0d3yBh4qLiYWAfHl4eXt8fn+AgIKDhYaHhYF9eHV0dnqAhYmLioaCfXp4eXp8fn9/gIGDhIaHhYN+enZ0dXl+hIiLioeDf3t5eXp7fX5/gIGChIWGhoSAe3d1dXh8goeKioiEgHx5eXl7fX5/gICCg4WGhoSBfXh1dXd7gIWJiomGgX16eXl7fH5/f4CBg4SGhoWCfnp2dXZ6f4SIiomHgn57eXl6fH1/f4CBgoSFhoWDf3t3dXZ4fYKHiYqHhIB8enl6e31+f4CAgoOFhoaEgXx5dnZ4fIGFiYqIhYF9enl6e31+f4CAgYOEhYaEgn56d3Z3en+EiImJhoJ+e3p6e3x+f3+AgYKEhYaFg397eHZ2eX6Ch4mJh4N/fHp6enx9fn+AgIKDhIWFg4B8eXZ2eHyBhYiJh4SAfXt6ent9fn+AgIGChIWFhIF+end2eHuAhIeJiIWBfnt6ent9fn9/gIGCg4WFhIJ/e3h3d3p+g4aIiIaCf3x6ent8fn9/gICCg4SFhYOAfHl3d3l9gYWIiIeEgH17ent8fX5/gICBgoSFhYOBfXp4d3h8gISHiIeEgX57enp8fX5/f4CBgoOEhYSCfnt4d3h7f4OGiIeFgn98e3p7fX5/f4CAgYOEhYSCf3x5d3h6fYKFh4iGg4B9e3p7fH5/f4CAgYKEhISDgH16eHh5fICEh4eGhIF+e3t7fH1+f4CAgYKDhISDgX57eXh5e3+DhoeHhYJ+fHt7fH1+f3+AgIGDhISEgn98eXh4en6ChYeHhYJ/fXt7e31+f3+AgIGCg4SEg4B9enh4en2BhIaHhoOAfXx7e3x9fn+AgIGCg4SEg4F+e3l4eXx/g4aHhoSBfnx7e3x9fn9/gICBg4SEg4J/fHp4eXt+goWGhoWCf317e3x9fn9/gICBgoOEhIKAfXp5eXp9gYSGhoWDgH18e3x9fn9/gICBgoOEhIOBfnt5eXp8gIOFhoaDgX58e3t8fX5/f4CAgYKDhIOBf3x6eXl8f4KFhoaEgn99fHt8fX5/f4CAgYKDhIOCgH17eXl7foGEhoaFgoB9fHt8fX5/f4CAgYKDg4OCgH57enl6fYCDhYaFg4B+fHx8fX5/f3+AgIGCg4ODgX98enl6fH+ChYaFhIF/fXx8fH1+f3+AgIGCg4ODgn99e3l6e36BhIWFhIJ/fXx8fH1+f3+AgIGCg4ODgoB+e3p6e32Ag4WFhYOAfnx8fH1+f3+AgICBgoODgoE=";
     const soundEngine = {
       ctx: null,
       master: null,
       nodes: [],
       running: false,
       mode: "none",
+      chimeEl: null,
+      unlockIOS() {
+        try {
+          if ("audioSession" in navigator && navigator.audioSession) {
+            navigator.audioSession.type = "playback";
+          }
+        } catch (e) {}
+        try {
+          if (!this.chimeEl) {
+            this.chimeEl = new Audio(CHIME_WAV_URI);
+            this.chimeEl.setAttribute("playsinline", "");
+            this.chimeEl.preload = "auto";
+          }
+        } catch (e) {}
+      },
+      playHtmlChime(vol = 0.55) {
+        this.unlockIOS();
+        try {
+          if (this.chimeEl) {
+            this.chimeEl.volume = Math.max(0.05, Math.min(1, vol));
+            this.chimeEl.currentTime = 0;
+            const p = this.chimeEl.play();
+            if (p && p.catch) p.catch(() => {});
+            return true;
+          }
+        } catch (e) {}
+        return false;
+      },
       ensureCtx() {
+        this.unlockIOS();
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         if (!this.ctx) {
           this.ctx = new AC();
           this.master = this.ctx.createGain();
-          this.master.gain.value = (Number(state.audioAmbientVol ?? 40) / 100) * 0.28;
+          const pct = Number(state.audioAmbientVol ?? 28);
+          this.master.gain.value = Math.pow(pct / 100, 1.8) * 0.32;
           this.master.connect(this.ctx.destination);
         }
         if (this.ctx.state === "suspended") { try { this.ctx.resume(); } catch (e) {} }
@@ -4957,8 +5002,8 @@
       },
       setVolume(pct) {
         if (!this.ctx || !this.master) return;
-        const v = Math.max(0, Math.min(1, pct / 100)) * 0.28;
-        try { this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.12); } catch (e) { this.master.gain.value = v; }
+        const v = Math.pow(Math.max(0, Math.min(1, pct / 100)), 1.8) * 0.32;
+        try { this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.08); } catch (e) { this.master.gain.value = v; }
       },
       stop() {
         this.nodes.forEach(n => { try { if (n.stop) n.stop(); n.disconnect(); } catch (e) {} });
@@ -4979,7 +5024,7 @@
           b3 = 0.86650 * b3 + w * 0.3104856;
           b4 = 0.55000 * b4 + w * 0.5329522;
           b5 = -0.7616 * b5 - w * 0.0168980;
-          out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.04;
+          out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.18;
           b6 = w * 0.115926;
         }
         return buf;
@@ -4989,73 +5034,77 @@
         if (!mode || mode === "none") return;
         const ctx = this.ensureCtx();
         if (!ctx) return;
+        this.setVolume(Number(state.audioAmbientVol ?? 60));
         this.running = true;
         this.mode = mode;
         const created = [];
         try {
           if (mode === "rain") {
             const src = ctx.createBufferSource();
-            src.buffer = this.pinkBuffer(ctx, 4);
+            src.buffer = this.pinkBuffer(ctx, 5);
             src.loop = true;
-            const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 680;
-            const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 110;
-            const g = ctx.createGain(); g.gain.value = 1.35;
+            const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 540;
+            const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 120;
+            const g = ctx.createGain(); g.gain.value = 0.55;
             src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(this.master);
             src.start();
             created.push(src, hp, lp, g);
           } else if (mode === "pad") {
-            const freqs = [174.61, 220.0, 261.63, 329.63, 392.0];
-            const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 820;
+            // Accord quinte pure, doux et feutré (zéro grésillement)
+            const freqs = [174.61, 261.63];
+            const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 420;
             lp.connect(this.master);
             created.push(lp);
             freqs.forEach((f, idx) => {
               const osc = ctx.createOscillator();
-              osc.type = idx % 2 === 0 ? "sine" : "triangle";
+              osc.type = "sine";
               osc.frequency.value = f;
-              const g = ctx.createGain(); g.gain.value = 0.14;
-              const lfo = ctx.createOscillator(); lfo.frequency.value = 0.06 + idx * 0.017;
-              const lfoG = ctx.createGain(); lfoG.gain.value = 0.06;
+              const g = ctx.createGain(); g.gain.value = 0.18;
+              const lfo = ctx.createOscillator(); lfo.frequency.value = 0.06 + idx * 0.025;
+              const lfoG = ctx.createGain(); lfoG.gain.value = 0.05;
               lfo.connect(lfoG); lfoG.connect(g.gain);
               osc.connect(g); g.connect(lp);
               osc.start(); lfo.start();
               created.push(osc, g, lfo, lfoG);
             });
           } else if (mode === "breath") {
+            // Vagues feutrées qui suivent 4 s / 6 s (sans bourdonnement)
             const src = ctx.createBufferSource();
-            src.buffer = this.pinkBuffer(ctx, 4);
+            src.buffer = this.pinkBuffer(ctx, 5);
             src.loop = true;
-            const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 440;
-            const g = ctx.createGain(); g.gain.value = 0.65;
-            const lfo = ctx.createOscillator(); lfo.frequency.value = 0.1; // 10s cycle (4s inhale + 6s exhale)
-            const lfoG = ctx.createGain(); lfoG.gain.value = 0.45;
+            const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 420;
+            const g = ctx.createGain(); g.gain.value = 0.42;
+            const lfo = ctx.createOscillator(); lfo.frequency.value = 0.1;
+            const lfoG = ctx.createGain(); lfoG.gain.value = 0.28;
             lfo.connect(lfoG); lfoG.connect(g.gain);
             src.connect(lp); lp.connect(g); g.connect(this.master);
-            const drone = ctx.createOscillator(); drone.type = "sine"; drone.frequency.value = 174.61;
-            const dg = ctx.createGain(); dg.gain.value = 0.12;
-            drone.connect(dg); dg.connect(this.master);
-            src.start(); lfo.start(); drone.start();
-            created.push(src, lp, g, lfo, lfoG, drone, dg);
+            src.start(); lfo.start();
+            created.push(src, lp, g, lfo, lfoG);
           }
         } catch (e) {}
         this.nodes = created;
       },
       chime(freq = 528) {
         const ctx = this.ensureCtx();
-        if (!ctx) return;
+        if (!ctx) { this.playHtmlChime(0.45); return; }
         try {
           const t = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const g = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, t);
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.exponentialRampToValueAtTime(0.14, t + 0.04);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
-          osc.connect(g); g.connect(ctx.destination);
-          osc.start(t); osc.stop(t + 1.85);
-        } catch (e) {}
+          [freq, freq * 1.5].forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(idx === 0 ? 0.14 : 0.05, t + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(t); osc.stop(t + 1.65);
+          });
+        } catch (e) { this.playHtmlChime(0.45); }
       }
     };
+
+    const AUDIO_TIMINGS = {"au-femme-solaire": [{"t": 0.1, "d": 8.38, "txt": "Prends une respiration profonde… et imagine une lumière tiède, dorée, qui se dépose doucement au centre de ta poitrine."}, {"t": 8.43, "d": 5.44, "txt": "Être une femme solaire ne veut pas dire sourire en permanence ni cacher ta fatigue."}, {"t": 13.88, "d": 5.01, "txt": "Être solaire, c'est cultiver une chaleur tranquille qui vient de l'intérieur."}, {"t": 18.89, "d": 8.26, "txt": "C'est choisir de regarder la beauté dans les détails : la lumière sur un mur, le rire de ton bébé, la douceur de ta peau."}, {"t": 27.15, "d": 7.28, "txt": "Quand tu relâches tes épaules et que tu adoucis ton regard, ton énergie change toute l'atmosphère autour de toi."}, {"t": 34.43, "d": 3.65, "txt": "Tu n'as pas besoin de parler fort pour exister."}, {"t": 38.08, "d": 3.25, "txt": "Ta présence chaleureuse parle avant toi."}, {"t": 41.33, "d": 5.72, "txt": "Les gens se sentent bien à tes côtés parce que tu es présente, bienveillante et ancrée."}, {"t": 47.06, "d": 7.38, "txt": "Aujourd'hui, laisse tomber la crispation, laisse tomber la plainte réflexe, et choisis un regard plus lumineux."}, {"t": 54.43, "d": 2.82, "txt": "Offre un vrai sourire à ton reflet."}, {"t": 57.25, "d": 3.42, "txt": "Offre un mot doux à quelqu'un qui ne s'y attend pas."}, {"t": 60.66, "d": 6.89, "txt": "Plus tu protèges ta paix et ton plaisir de vivre, plus ton rayonnement devient naturel et irrésistible."}, {"t": 67.56, "d": 2.39, "txt": "Tu es une femme solaire."}, {"t": 69.94, "d": 4.54, "txt": "Respire cette clarté et emporte-la avec toi aujourd'hui."}], "au-sensualite-feminine": [{"t": 0.1, "d": 4.48, "txt": "Ferme les yeux un instant… et reviens tout doucement dans ton corps."}, {"t": 4.53, "d": 9.03, "txt": "Après la grossesse, la naissance et les mois d'allaitement, on peut avoir l'impression que son corps ne sert plus qu'à nourrir, porter et tenir bon."}, {"t": 13.56, "d": 8.54, "txt": "Aujourd'hui, tu lui rappelles qu'il est aussi un corps de femme : vivant, sensible, sensuel, désirable."}, {"t": 22.1, "d": 3.73, "txt": "La sensualité n'est pas un spectacle pour les autres."}, {"t": 25.83, "d": 4.28, "txt": "Elle commence entre toi et toi, dans tes cinq sens."}, {"t": 30.11, "d": 3.71, "txt": "Sens le contact de tes vêtements sur ta peau."}, {"t": 33.82, "d": 3.81, "txt": "Sens l'air frais sur tes poignets et sur ta nuque."}, {"t": 37.63, "d": 9.13, "txt": "Autorise-toi à ralentir un geste : passer ta crème lentement, respirer ton parfum, déguster un carré de chocolat les yeux fermés."}, {"t": 46.75, "d": 6.46, "txt": "Délie tes épaules, relâche ton ventre, laisse tes hanches retrouver leur souplesse naturelle."}, {"t": 53.21, "d": 7.73, "txt": "Ta sensualité est dans cette présence calme, cette façon d'habiter chaque courbe de ton corps sans t'excuser d'exister."}, {"t": 60.93, "d": 6.07, "txt": "Tu as le droit d'aimer te sentir belle, douce, attirante et pleinement vivante."}, {"t": 67.0, "d": 5.85, "txt": "Même au cœur de ta vie de maman, cette étincelle féminine t'appartient pour toujours."}, {"t": 72.85, "d": 5.69, "txt": "Inspire doucement… et accueille avec plaisir ce réveil tendre de ta féminité."}], "au-magnetisme-doux": [{"t": 0.1, "d": 6.75, "txt": "Redresse ta nuque comme si un fil de soie te tirait délicatement vers le ciel… puis relâche tes épaules."}, {"t": 6.8, "d": 4.02, "txt": "Le vrai charisme féminin n'est jamais bruyant ni pressé."}, {"t": 10.82, "d": 4.63, "txt": "Il vit dans trois détails simples que tu peux incarner dès aujourd'hui."}, {"t": 15.44, "d": 3.44, "txt": "D'abord, la lenteur de tes gestes."}, {"t": 18.89, "d": 4.41, "txt": "Quand tu ne te précipites plus, chaque mouvement devient gracieux."}, {"t": 23.29, "d": 2.3, "txt": "Ensuite, ta voix."}, {"t": 25.6, "d": 6.44, "txt": "Baisse-la d'un demi-ton, respire avant de parler, laisse un léger calme autour de tes mots."}, {"t": 32.04, "d": 2.59, "txt": "Enfin, ton regard."}, {"t": 34.63, "d": 5.96, "txt": "Soutiens le regard avec chaleur, sans fuir, avec un tout petit sourire dans les yeux."}, {"t": 40.58, "d": 7.79, "txt": "Une femme qui s'aime assez pour prendre soin d'elle, pour ralentir et pour savourer la vie devient magnétique sans effort."}, {"t": 48.38, "d": 3.4, "txt": "Tu n'as rien à jouer, rien à surjouer."}, {"t": 51.78, "d": 4.17, "txt": "Juste être pleinement là, dans ta grâce et ta lumière."}, {"t": 55.94, "d": 4.14, "txt": "Entre dans ta journée avec cette assurance calme et veloutée."}, {"t": 60.08, "d": 2.56, "txt": "Elle te va merveilleusement bien."}], "au-femme-dabord": [{"t": 0.1, "d": 4.28, "txt": "Prends une grande inspiration… et relâche tes épaules vers le bas."}, {"t": 4.33, "d": 2.18, "txt": "Desserre ta mâchoire."}, {"t": 6.5, "d": 4.24, "txt": "Tu n'as rien à prouver à personne pendant les trois prochaines minutes."}, {"t": 10.74, "d": 2.85, "txt": "Devenir maman ne t'a pas effacée."}, {"t": 13.59, "d": 4.81, "txt": "La femme élégante, magnétique et vivante en toi n'a jamais disparu."}, {"t": 18.4, "d": 4.57, "txt": "Elle attend simplement que tu lui rendes un peu d'espace, chaque jour."}, {"t": 22.97, "d": 6.16, "txt": "Tu as le droit d'aimer ton bébé de tout ton cœur… et d'avoir envie de te trouver belle dans le miroir."}, {"t": 29.13, "d": 6.56, "txt": "Tu as le droit de mettre un peu de parfum sur ton manteau, d'enfiler tes créoles, de soigner tes cheveux."}, {"t": 35.69, "d": 2.4, "txt": "Ce n'est pas superficiel."}, {"t": 38.09, "d": 4.99, "txt": "C'est ta façon de te dire : je compte encore, je m'appartiens encore."}, {"t": 43.08, "d": 3.13, "txt": "Ta féminité n'est pas dans la perfection."}, {"t": 46.21, "d": 5.95, "txt": "Elle est dans ta posture qui s'ouvre, dans ta voix qui ralentit, dans le soin que tu t'accordes."}, {"t": 52.16, "d": 6.29, "txt": "Même après une nuit hachée, même au milieu des jouets et des tétées, tu portes une grâce singulière."}, {"t": 58.45, "d": 3.94, "txt": "Aujourd'hui, marche comme une femme qui sait sa valeur."}, {"t": 62.39, "d": 2.63, "txt": "Regarde-toi avec douceur."}, {"t": 65.03, "d": 4.33, "txt": "Pas comme un projet à réparer, mais comme une femme qui s'épanouit."}, {"t": 69.35, "d": 1.67, "txt": "Tu es maman."}, {"t": 71.02, "d": 3.31, "txt": "Et tu es pleinement, délicieusement femme."}, {"t": 74.33, "d": 2.38, "txt": "Respire cette vérité."}], "au-elegance-quotidien": [{"t": 0.1, "d": 4.28, "txt": "Pose ce que tu fais une seconde… et écoute-toi respirer."}, {"t": 4.33, "d": 4.89, "txt": "Pendant trop longtemps, on nous a appris à garder les belles choses pour plus tard."}, {"t": 9.22, "d": 3.51, "txt": "Le beau manteau pour quand on aura perdu du poids."}, {"t": 12.73, "d": 3.36, "txt": "Le joli rouge à lèvres pour quand on sortira."}, {"t": 16.09, "d": 2.9, "txt": "Mais ta vraie vie, c'est aujourd'hui."}, {"t": 18.99, "d": 4.87, "txt": "L'élégance n'a rien à voir avec une taille de jean ou un budget illimité."}, {"t": 23.86, "d": 6.21, "txt": "Elle est dans la netteté d'un chignon bas, la propreté d'une maille douce, l'éclat d'une peau hydratée."}, {"t": 30.07, "d": 6.65, "txt": "Elle est dans cette petite décision prise hier soir : préparer ta tenue pour t'offrir un réveil fluide."}, {"t": 36.72, "d": 5.52, "txt": "Quand tu t'habilles avec soin le matin, ton énergie change avant même de quitter la maison."}, {"t": 42.24, "d": 2.97, "txt": "Tu ne t'habilles pas pour impressionner la rue."}, {"t": 45.22, "d": 4.38, "txt": "Tu t'habilles pour honorer la femme que tu es en train de devenir."}, {"t": 49.6, "d": 7.72, "txt": "Choisis la beauté dans les petits détails aujourd'hui : un verre d'eau bu tranquillement, une silhouette soignée, un geste lent."}, {"t": 57.31, "d": 5.05, "txt": "Tu mérites le beau dès maintenant, exactement telle que tu es aujourd'hui."}], "au-glow-marche": [{"t": 0.1, "d": 2.11, "txt": "Bon réveil à toi."}, {"t": 2.16, "d": 4.93, "txt": "Quelle que soit l'heure qu'il est, ta journée commence ici, et elle t'appartient."}, {"t": 7.1, "d": 5.43, "txt": "Écoute bien ceci : un vrai glow up ne se fait pas dans un coup d'éclat spectaculaire."}, {"t": 12.53, "d": 5.44, "txt": "Il se construit en silence, dans ces dix minutes où tu te choisis avant le rangement."}, {"t": 17.97, "d": 2.98, "txt": "Dans chaque verre d'eau qui illumine ton teint."}, {"t": 20.95, "d": 3.59, "txt": "Dans chaque assiette colorée qui nourrit ton énergie."}, {"t": 24.54, "d": 4.88, "txt": "Dans chaque soir où tu poses ton téléphone pour t'offrir du vrai repos."}, {"t": 29.42, "d": 7.61, "txt": "Peut-être que tu ne vois pas encore tout le chemin dans le miroir aujourd'hui… mais ton corps, lui, enregistre chaque geste."}, {"t": 37.03, "d": 4.53, "txt": "Jour après jour, tes habitudes deviennent ta nouvelle nature."}, {"t": 41.56, "d": 4.78, "txt": "Dans vingt-cinq jours, tu sentiras la différence dans ton énergie."}, {"t": 46.34, "d": 3.1, "txt": "Dans cinquante jours, dans ton allure."}, {"t": 49.45, "d": 3.32, "txt": "Dans cent jours, tout aura changé."}, {"t": 52.77, "d": 3.24, "txt": "Tu n'as pas besoin d'être parfaite aujourd'hui."}, {"t": 56.01, "d": 3.58, "txt": "Tu as seulement besoin d'être présente à toi-même."}, {"t": 59.58, "d": 6.83, "txt": "Lève la tête, souris doucement, et entre dans cette journée comme la femme rayonnante que tu deviens déjà."}], "au-corps-vie": [{"t": 0.1, "d": 4.92, "txt": "Pose une main sur ton ventre ou sur ton cœur… et respire profondément."}, {"t": 4.97, "d": 4.89, "txt": "Ce corps que tu regardes parfois trop sévèrement a accompli un miracle."}, {"t": 9.87, "d": 6.41, "txt": "Il a porté une vie, il a traversé la naissance, et il nourrit encore ton bébé jour et nuit."}, {"t": 16.28, "d": 3.91, "txt": "On ne transforme jamais durablement un corps qu'on déteste."}, {"t": 20.19, "d": 8.07, "txt": "Tu n'as pas besoin de te priver, de te punir, ni de sauter des repas pour retrouver une silhouette dans laquelle tu te sens bien."}, {"t": 28.25, "d": 6.55, "txt": "Ton corps s'affine quand il se sent en sécurité : bien nourri, bien hydraté, respecté."}, {"t": 34.8, "d": 6.9, "txt": "Chaque protéine, chaque légume coloré, chaque marche à la lumière est un message d'amour que tu lui envoies."}, {"t": 41.69, "d": 5.94, "txt": "Sois patiente avec ta peau, patiente avec ton énergie, fière de ta force."}, {"t": 47.63, "d": 5.19, "txt": "Ta beauté aujourd'hui est plus riche, plus profonde, plus habitée qu'avant."}, {"t": 52.82, "d": 6.25, "txt": "Remercie ton corps pour tout ce qu'il fait pour vous deux… et accompagne-le vers son plus bel équilibre."}], "au-puissance-ralentir": [{"t": 0.1, "d": 5.24, "txt": "Expire longuement… comme si tu posais un sac trop lourd sur le sol."}, {"t": 5.29, "d": 5.43, "txt": "Le monde adore nous faire croire que courir partout est une preuve de valeur."}, {"t": 10.71, "d": 8.08, "txt": "Qu'une bonne maman doit tout faire vite : manger debout, ranger entre deux pleurs, optimiser chaque seconde."}, {"t": 18.79, "d": 3.21, "txt": "Mais la vitesse épuise ta beauté."}, {"t": 22.0, "d": 3.3, "txt": "C'est la lenteur qui te rend magnétique."}, {"t": 25.31, "d": 3.4, "txt": "Ralentir, ce n'est pas renoncer."}, {"t": 28.71, "d": 3.43, "txt": "C'est choisir où va ton énergie précieuse."}, {"t": 32.14, "d": 5.9, "txt": "C'est t'asseoir vraiment pour manger ton repas chaud, au lieu de grignoter debout."}, {"t": 38.04, "d": 5.32, "txt": "C'est laisser la vaisselle attendre vingt minutes pour t'allonger quand bébé dort."}, {"t": 43.36, "d": 6.67, "txt": "C'est marcher en regardant le ciel, en sentant l'air frais sur ton visage, sans scroller en même temps."}, {"t": 50.03, "d": 7.28, "txt": "Une femme qui ralentit reprend le pouvoir sur son système nerveux, sur ses hormones, sur son humeur."}, {"t": 57.31, "d": 4.49, "txt": "Aujourd'hui, fais une chose un peu plus lentement que d'habitude."}, {"t": 61.8, "d": 1.87, "txt": "Juste une."}, {"t": 63.68, "d": 2.12, "txt": "Savoure le calme."}, {"t": 65.8, "d": 6.24, "txt": "Ta vie n'est pas une course : c'est une saison précieuse que tu as le droit d'habiter en douceur."}], "au-temps-pour-moi": [{"t": 0.1, "d": 5.15, "txt": "Ferme les yeux si tu le peux… et laisse cette phrase résonner en toi."}, {"t": 5.2, "d": 3.84, "txt": "Prendre du temps pour moi n'enlève rien à mon enfant."}, {"t": 9.04, "d": 5.09, "txt": "Répète-le intérieurement : prendre soin de moi nourrit toute ma maison."}, {"t": 14.13, "d": 2.91, "txt": "Un verre vide ne peut rien verser."}, {"t": 17.03, "d": 4.49, "txt": "Une maman épuisée qui s'oublie finit par s'éteindre à petit feu."}, {"t": 21.53, "d": 7.6, "txt": "Quand tu prends tes dix minutes le matin pour te préparer, tu montres à ton enfant à quoi ressemble le respect de soi."}, {"t": 29.13, "d": 7.14, "txt": "Quand tu demandes un relais, quand tu fais une sieste, quand tu poses une limite, tu protèges ta lumière."}, {"t": 36.26, "d": 4.39, "txt": "Tu n'as pas à mériter ton repos en ayant d'abord tout rangé."}, {"t": 40.65, "d": 4.3, "txt": "Tu y as droit simplement parce que tu donnes déjà immensément."}, {"t": 44.96, "d": 4.32, "txt": "Ce petit moment qui est là, maintenant, est à toi."}, {"t": 49.27, "d": 2.07, "txt": "Sans excuse."}, {"t": 51.35, "d": 2.37, "txt": "Sans culpabilité."}, {"t": 53.72, "d": 2.14, "txt": "Profite-en pleinement."}, {"t": 55.86, "d": 2.46, "txt": "Tu le mérites mille fois."}], "au-douce-ambitieuse": [{"t": 0.1, "d": 5.31, "txt": "Redresse doucement ton dos… ouvre ta poitrine… et respire avec amplitude."}, {"t": 5.36, "d": 6.29, "txt": "On voudrait parfois te faire choisir une seule case : soit la maman dévouée, soit la femme ambitieuse."}, {"t": 11.65, "d": 2.55, "txt": "Tu refuses ce faux choix."}, {"t": 14.21, "d": 2.57, "txt": "Tu es les deux, pleinement."}, {"t": 16.77, "d": 6.37, "txt": "Ton cœur est immense pour ton bébé… et ton esprit reste vif, curieux, ambitieux."}, {"t": 23.15, "d": 4.06, "txt": "Cette saison avec un tout-petit n'est pas la fin de tes projets."}, {"t": 27.2, "d": 3.94, "txt": "Elle est en train de forger une force que tu ne te connaissais pas."}, {"t": 31.14, "d": 7.51, "txt": "Tu apprends chaque jour à prioriser l'essentiel, à tenir bon dans la fatigue, à faire preuve d'une résilience hors norme."}, {"t": 38.66, "d": 4.19, "txt": "L'ambition douce n'est pas de tout faire aujourd'hui dans l'épuisement."}, {"t": 42.85, "d": 8.44, "txt": "L'ambition douce, c'est garder ta vision allumée, protéger ta clarté mentale, et poser une petite brique dès que tu le peux."}, {"t": 51.29, "d": 2.7, "txt": "Un livre lu dix pages à la fois."}, {"t": 53.99, "d": 2.81, "txt": "Une idée notée pendant une tétée."}, {"t": 56.8, "d": 3.15, "txt": "Une routine qui te remet dans ton axe."}, {"t": 59.95, "d": 6.71, "txt": "Tes rêves t'attendent avec patience, et la femme que tu deviens saura les réaliser avec encore plus d'assurance."}, {"t": 66.65, "d": 1.8, "txt": "Reste douce."}, {"t": 68.45, "d": 1.96, "txt": "Reste ambitieuse."}, {"t": 70.42, "d": 3.09, "txt": "Ton meilleur chapitre ne fait que commencer."}], "au-discipline-feminine": [{"t": 0.1, "d": 3.19, "txt": "Inspire calme… expire les doutes."}, {"t": 3.24, "d": 3.13, "txt": "Beaucoup confondent discipline et dureté."}, {"t": 6.37, "d": 5.12, "txt": "Elles se fixent des règles impossibles, tiennent trois jours, puis abandonnent."}, {"t": 11.49, "d": 2.93, "txt": "Ta discipline à toi est différente."}, {"t": 14.42, "d": 3.88, "txt": "Elle est féminine, fluide, intelligente."}, {"t": 18.31, "d": 2.47, "txt": "Elle respecte tes nuits hachées."}, {"t": 20.78, "d": 2.54, "txt": "Elle s'adapte à ton énergie."}, {"t": 23.32, "d": 2.23, "txt": "Mais elle ne renonce jamais."}, {"t": 25.55, "d": 2.77, "txt": "Jamais deux jours de suite à zéro."}, {"t": 28.32, "d": 1.81, "txt": "C'est ton secret."}, {"t": 30.13, "d": 3.55, "txt": "Les jours faciles, tu déploies tes ailes."}, {"t": 33.68, "d": 5.56, "txt": "Les jours difficiles, tu fais tes trois gestes essentiels et tu protèges ta série."}, {"t": 39.25, "d": 5.26, "txt": "Chaque promesse que tu te tiens à toi-même augmente silencieusement ta confiance en toi."}, {"t": 44.5, "d": 3.36, "txt": "Tu deviens une femme sur qui tu peux compter."}, {"t": 47.86, "d": 5.65, "txt": "Pas besoin d'attendre la motivation : la constance douce finit toujours par créer l'élan."}, {"t": 53.51, "d": 3.45, "txt": "Regarde avec fierté chaque jour que tu coches."}, {"t": 56.96, "d": 3.66, "txt": "Tu es en train de bâtir un changement définitif."}], "au-affirmations-reine": [{"t": 0.1, "d": 6.59, "txt": "Installe-toi confortablement… et laisse chaque phrase entrer doucement en toi, comme une évidence."}, {"t": 6.64, "d": 4.53, "txt": "Je mérite de me sentir belle, fraîche et bien dans mon corps."}, {"t": 11.17, "d": 4.4, "txt": "Chaque jour, mon énergie se régénère et mon teint s'illumine."}, {"t": 15.57, "d": 4.6, "txt": "Je choisis la constance douce plutôt que la perfection épuisante."}, {"t": 20.17, "d": 4.32, "txt": "Je nourris mon corps avec amour, abondance et respect."}, {"t": 24.49, "d": 4.46, "txt": "J'ai le droit de ralentir et d'avoir de grandes ambitions à la fois."}, {"t": 28.94, "d": 5.17, "txt": "Je suis exactement là où je dois être, et j'avance à mon propre rythme."}, {"t": 34.11, "d": 4.07, "txt": "Ma présence est calme, élégante et rassurante."}, {"t": 38.18, "d": 4.33, "txt": "Je lâche la comparaison et je célèbre mes propres progrès."}, {"t": 42.51, "d": 5.07, "txt": "Je suis fière de la maman que je suis, et amoureuse de la femme que je deviens."}, {"t": 47.58, "d": 4.97, "txt": "J'attire la paix, la beauté et les belles opportunités dans ma vie."}, {"t": 52.56, "d": 5.06, "txt": "Respire profondément… et garde cette lumière avec toi toute la journée."}], "au-alignement-lever": [{"t": 0.1, "d": 5.09, "txt": "Prends ce moment dès ton lever, avant le bruit du monde et avant les écrans."}, {"t": 5.14, "d": 2.46, "txt": "Oublie l'horloge des autres."}, {"t": 7.59, "d": 6.16, "txt": "Le rythme parfait n'existe pas : il n'existe que le rythme qui vous convient à bébé et à toi."}, {"t": 13.75, "d": 5.86, "txt": "Se lever tard après des nuits hachées n'est pas un défaut : c'est de l'intelligence de survie."}, {"t": 19.61, "d": 5.4, "txt": "Ouvre les volets, laisse entrer la lumière du jour, et bois ton grand verre d'eau."}, {"t": 25.01, "d": 5.42, "txt": "Demande-toi simplement : de quoi ai-je besoin aujourd'hui pour me sentir alignée ?"}, {"t": 30.43, "d": 2.54, "txt": "Choisis trois choses seulement."}, {"t": 32.97, "d": 1.62, "txt": "Pas dix."}, {"t": 34.6, "d": 2.81, "txt": "Juste trois priorités douces."}, {"t": 37.4, "d": 2.15, "txt": "Ton allure du jour."}, {"t": 39.56, "d": 3.21, "txt": "Ton assiette qui te donne de la force."}, {"t": 42.76, "d": 3.04, "txt": "Et un moment de calme rien que pour toi."}, {"t": 45.8, "d": 2.38, "txt": "Tout le reste est du bonus."}, {"t": 48.18, "d": 4.63, "txt": "Tu es alignée quand tes actes ressemblent à la vie que tu veux créer."}, {"t": 52.81, "d": 3.19, "txt": "Entre dans cette journée avec sérénité."}, {"t": 56.0, "d": 2.07, "txt": "Tu es aux commandes."}], "au-tetee-nuit": [{"t": 0.1, "d": 3.1, "txt": "Chut… ne regarde pas l'heure."}, {"t": 3.15, "d": 3.98, "txt": "Laisse le téléphone posé, baisse tes paupières."}, {"t": 7.13, "d": 3.06, "txt": "Tu es exactement au bon endroit."}, {"t": 10.19, "d": 2.56, "txt": "Tout est calme autour de vous."}, {"t": 12.75, "d": 6.03, "txt": "Sens le poids tiède de ton bébé contre toi, le rythme tranquille de sa respiration."}, {"t": 18.78, "d": 5.02, "txt": "Inspire doucement sur quatre temps… puis expire longuement sur six temps."}, {"t": 23.8, "d": 6.18, "txt": "Relâche tes épaules, décrispe tes mains, laisse ton dos s'enfoncer dans ton coussin."}, {"t": 29.99, "d": 3.15, "txt": "Tu n'as rien à planifier cette nuit."}, {"t": 33.14, "d": 3.46, "txt": "Tes pensées peuvent attendre demain midi."}, {"t": 36.6, "d": 6.4, "txt": "Les écrans volent ton sommeil ; le silence et cette voix douce te gardent tout près du repos."}, {"t": 42.99, "d": 6.63, "txt": "Encore une respiration lente… laisse tes pensées passer comme des nuages dans un ciel nocturne."}, {"t": 49.62, "d": 4.67, "txt": "Même si cette nuit est en morceaux, ton corps sait récupérer."}, {"t": 54.29, "d": 2.86, "txt": "Chaque minute de calme compte."}, {"t": 57.15, "d": 6.62, "txt": "Pense à une toute petite chose douce de ta journée… et laisse un léger sourire détendre ton visage."}, {"t": 63.76, "d": 2.41, "txt": "Tu es en sécurité."}, {"t": 66.18, "d": 2.67, "txt": "Bébé est en sécurité."}, {"t": 68.85, "d": 6.04, "txt": "Quand la tétée se termine, glisse doucement vers le sommeil… sans regarder l'écran."}, {"t": 74.88, "d": 2.71, "txt": "Bonne nuit, douce maman."}], "au-fatigue-deborde": [{"t": 0.1, "d": 6.27, "txt": "Si tu écoutes cet audio aujourd'hui, c'est peut-être que la fatigue pèse lourd sur tes épaules."}, {"t": 6.32, "d": 2.72, "txt": "Alors d'abord : pose tout."}, {"t": 9.04, "d": 3.28, "txt": "Tu n'as pas à être forte à chaque seconde."}, {"t": 12.33, "d": 4.71, "txt": "Les nuits hachées, mois après mois, c'est une épreuve réelle."}, {"t": 17.03, "d": 3.33, "txt": "Ce que tu ressens est totalement légitime."}, {"t": 20.36, "d": 2.15, "txt": "Tu n'es pas faible."}, {"t": 22.51, "d": 4.52, "txt": "Tu es simplement humaine, et tu fais un travail immense."}, {"t": 27.03, "d": 3.59, "txt": "Aujourd'hui, baisse la barre tout en bas."}, {"t": 30.62, "d": 2.83, "txt": "Zéro exigence inutile."}, {"t": 33.46, "d": 1.77, "txt": "Un verre d'eau."}, {"t": 35.23, "d": 2.77, "txt": "Un repas chaud mangé assise."}, {"t": 37.99, "d": 3.2, "txt": "Une sieste dès que bébé ferme les yeux."}, {"t": 41.19, "d": 5.7, "txt": "Rappelle-toi que cette phase de réveils fréquents est une saison, pas toute ta vie."}, {"t": 46.89, "d": 4.77, "txt": "Tu as déjà traversé cent pour cent de tes nuits les plus difficiles."}, {"t": 51.66, "d": 2.88, "txt": "Tu traverseras celle-ci aussi."}, {"t": 54.53, "d": 5.42, "txt": "Sois aujourd'hui ta meilleure amie : parle-toi avec une tendresse infinie."}, {"t": 59.96, "d": 2.6, "txt": "Demain sera plus léger."}, {"t": 62.55, "d": 4.34, "txt": "En attendant, respire, et laisse-toi porter."}]};
 
     const audioPlayer = {
       currentId: AUDIO_LIBRARY[0].id,
@@ -5066,8 +5115,9 @@
       guidedFallback: false,
       sessionId: 0,
       pauseTimer: null,
-      watchdog: null,
-      catFilter: "all"
+      catFilter: "all",
+      el: null,
+      usingMp3: false
     };
 
     function allAudios() {
@@ -5079,45 +5129,108 @@
     function audioThemeObj(id) {
       return AUDIO_THEMES.find(t => t.id === id) || { id: "custom", label: "Mes affirmations", icon: "✦" };
     }
-    function getFrenchVoices() {
-      try {
-        if (!("speechSynthesis" in window)) return [];
-        const all = window.speechSynthesis.getVoices() || [];
-        const fr = all.filter(v => /^fr/i.test(v.lang));
-        const pref = ["amelie", "audrey", "marie", "denise", "aurelie", "julie", "virginie", "google francais", "siri"];
-        return fr.sort((a, b) => {
-          const sa = pref.findIndex(k => normStr(a.name).includes(k));
-          const sb = pref.findIndex(k => normStr(b.name).includes(k));
-          return (sa === -1 ? 99 : sa) - (sb === -1 ? 99 : sb);
-        });
-      } catch (e) { return []; }
-    }
-    function pickFrenchVoice() {
-      const fr = getFrenchVoices();
-      if (!fr.length) return null;
-      if (state.audioVoice) {
-        const match = fr.find(v => v.name === state.audioVoice);
-        if (match) return match;
-      }
-      return fr[0];
+    function setAudioDiag(msg) {
+      const el = document.getElementById("audio-diag");
+      if (!el) return;
+      if (!msg) { el.classList.add("hidden"); el.textContent = ""; }
+      else { el.classList.remove("hidden"); el.textContent = msg; }
     }
     function clearAudioTimers() {
       clearTimeout(audioPlayer.pauseTimer);
-      clearTimeout(audioPlayer.watchdog);
       audioPlayer.pauseTimer = null;
-      audioPlayer.watchdog = null;
     }
-    function stopSpeechSafe() {
-      try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+    function ensureAudioEl() {
+      if (audioPlayer.el) return audioPlayer.el;
+      const a = new Audio();
+      a.setAttribute("playsinline", "");
+      a.preload = "metadata";
+      a.addEventListener("timeupdate", () => {
+        if (!audioPlayer.usingMp3) return;
+        syncSubtitleToTime(a.currentTime);
+        updateAudioProgressOnly();
+      });
+      a.addEventListener("loadedmetadata", () => {
+        if (audioPlayer.usingMp3) updateAudioProgressOnly();
+      });
+      a.addEventListener("ended", () => {
+        if (audioPlayer.usingMp3 && audioPlayer.playing) finishCurrentAudio(audioPlayer.sessionId);
+      });
+      a.addEventListener("play", () => {
+        if (!audioPlayer.usingMp3) return;
+        audioPlayer.playing = true;
+        audioPlayer.paused = false;
+        setAudioDiag("");
+        renderAudioUI();
+      });
+      a.addEventListener("pause", () => {
+        if (!audioPlayer.usingMp3 || a.ended) return;
+        if (audioPlayer.playing && !audioPlayer.paused) {
+          audioPlayer.paused = true;
+          soundEngine.stop();
+          renderAudioUI();
+        }
+      });
+      audioPlayer.el = a;
+      return a;
+    }
+    function syncSubtitleToTime(sec) {
+      const track = currentAudio();
+      const cues = AUDIO_TIMINGS[track.id];
+      if (!cues || !cues.length) return;
+      let chosen = cues[0].txt;
+      for (let i = 0; i < cues.length; i++) {
+        if (sec >= cues[i].t - 0.15) { chosen = cues[i].txt; audioPlayer.lineIdx = i; }
+        else break;
+      }
+      const lineEl = document.getElementById("audio-live-line");
+      if (lineEl) lineEl.textContent = `« ${chosen} »`;
+    }
+    function updateAudioProgressOnly() {
+      const a = audioPlayer.el;
+      const seek = document.getElementById("audio-seek");
+      const pos = document.getElementById("audio-line-pos");
+      if (!a || !seek || !pos) return;
+      const dur = isFinite(a.duration) && a.duration > 0 ? a.duration : 0;
+      const cur = a.currentTime || 0;
+      seek.value = dur ? String(Math.round((cur / dur) * 1000)) : "0";
+      pos.textContent = dur ? `${formatMMSS(cur)} / ${formatMMSS(dur)}` : "Chargement…";
+    }
+    function updateMediaSession(track) {
+      try {
+        if (!("mediaSession" in navigator)) return;
+        const th = audioThemeObj(track.theme);
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: track.title,
+          artist: "Allure Maman · Studio Audio",
+          album: th.label,
+          artwork: [{ src: "apple-touch-icon.png", sizes: "180x180", type: "image/png" }]
+        });
+        navigator.mediaSession.setActionHandler("play", () => toggleAudioPlayPause());
+        navigator.mediaSession.setActionHandler("pause", () => toggleAudioPlayPause());
+        navigator.mediaSession.setActionHandler("seekbackward", () => stepAudioLine(-10));
+        navigator.mediaSession.setActionHandler("seekforward", () => stepAudioLine(10));
+        navigator.mediaSession.setActionHandler("previoustrack", () => {
+          const list = allAudios();
+          const idx = (list.findIndex(x => x.id === track.id) - 1 + list.length) % list.length;
+          startAudioTrack(list[idx].id, true);
+        });
+        navigator.mediaSession.setActionHandler("nexttrack", () => {
+          const list = allAudios();
+          const idx = (list.findIndex(x => x.id === track.id) + 1) % list.length;
+          startAudioTrack(list[idx].id, true);
+        });
+      } catch (e) {}
     }
     function stopAudioAll() {
       audioPlayer.sessionId++;
       clearAudioTimers();
-      stopSpeechSafe();
+      if (audioPlayer.el) { try { audioPlayer.el.pause(); audioPlayer.el.currentTime = 0; } catch (e) {} }
       soundEngine.stop();
       audioPlayer.playing = false;
       audioPlayer.paused = false;
       audioPlayer.ambientSolo = false;
+      audioPlayer.usingMp3 = false;
+      audioPlayer.guidedFallback = false;
       audioPlayer.lineIdx = 0;
       renderAudioUI();
     }
@@ -5143,27 +5256,14 @@
         showToast(`✦ Audio « ${track.title} » terminé. Garde cette belle énergie !`);
       }
       renderAudioUI();
-    }
-    function advanceAfterLine(sid, line) {
-      if (sid !== audioPlayer.sessionId || !audioPlayer.playing || audioPlayer.paused) return;
-      const track = currentAudio();
-      const extraPause = line.includes("…") ? 1550 : 1050;
-      audioPlayer.pauseTimer = setTimeout(() => {
-        if (sid !== audioPlayer.sessionId || !audioPlayer.playing || audioPlayer.paused) return;
-        if (audioPlayer.lineIdx + 1 < track.lines.length) {
-          audioPlayer.lineIdx++;
-          speakCurrentLine(sid);
-        } else {
-          finishCurrentAudio(sid);
-        }
-      }, extraPause);
+      if (typeof renderPride === "function") renderPride();
     }
     function playGuidedLine(sid) {
       if (sid !== audioPlayer.sessionId || !audioPlayer.playing || audioPlayer.paused) return;
       const track = currentAudio();
       const line = track.lines[audioPlayer.lineIdx] || "";
       renderAudioUI();
-      const ms = Math.max(3200, Math.min(7200, Math.round((line.length * 64) / Number(state.audioRate || 0.93))));
+      const ms = Math.max(3600, Math.min(7200, Math.round(line.length * 64)));
       audioPlayer.pauseTimer = setTimeout(() => {
         if (sid !== audioPlayer.sessionId || !audioPlayer.playing || audioPlayer.paused) return;
         if (audioPlayer.lineIdx + 1 < track.lines.length) {
@@ -5175,60 +5275,6 @@
         }
       }, ms);
     }
-    function speakCurrentLine(sid) {
-      if (sid !== audioPlayer.sessionId || !audioPlayer.playing || audioPlayer.paused) return;
-      clearAudioTimers();
-      const track = currentAudio();
-      const line = track.lines[audioPlayer.lineIdx] || "";
-      renderAudioUI();
-
-      if (audioPlayer.guidedFallback || !("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
-        audioPlayer.guidedFallback = true;
-        renderAudioUI();
-        playGuidedLine(sid);
-        return;
-      }
-
-      try {
-        const u = new SpeechSynthesisUtterance(line);
-        u.lang = "fr-FR";
-        u.rate = Number(state.audioRate || 0.93);
-        u.pitch = 1.0;
-        const v = pickFrenchVoice();
-        if (v) u.voice = v;
-        let started = false;
-        u.onstart = () => {
-          started = true;
-          clearTimeout(audioPlayer.watchdog);
-          renderAudioUI();
-        };
-        u.onend = () => {
-          clearTimeout(audioPlayer.watchdog);
-          if (!started && sid === audioPlayer.sessionId) return;
-          advanceAfterLine(sid, line);
-        };
-        u.onerror = () => {
-          clearTimeout(audioPlayer.watchdog);
-          if (sid !== audioPlayer.sessionId || !audioPlayer.playing || audioPlayer.paused) return;
-          audioPlayer.guidedFallback = true;
-          renderAudioUI();
-          playGuidedLine(sid);
-        };
-        window.speechSynthesis.speak(u);
-        audioPlayer.watchdog = setTimeout(() => {
-          if (!started && sid === audioPlayer.sessionId && audioPlayer.playing && !audioPlayer.paused) {
-            stopSpeechSafe();
-            audioPlayer.guidedFallback = true;
-            renderAudioUI();
-            playGuidedLine(sid);
-          }
-        }, 1600);
-      } catch (e) {
-        audioPlayer.guidedFallback = true;
-        renderAudioUI();
-        playGuidedLine(sid);
-      }
-    }
     function startAudioTrack(id, restart = false) {
       if (id && id !== audioPlayer.currentId) {
         audioPlayer.currentId = id;
@@ -5236,52 +5282,110 @@
       } else if (restart) {
         audioPlayer.lineIdx = 0;
       }
+      const track = currentAudio();
       audioPlayer.sessionId++;
       const sid = audioPlayer.sessionId;
       clearAudioTimers();
-      stopSpeechSafe();
       audioPlayer.playing = true;
       audioPlayer.paused = false;
       audioPlayer.ambientSolo = false;
       audioPlayer.guidedFallback = false;
+      setAudioDiag("");
+
+      // Démarre l'ambiance douce choisie en fond
+      soundEngine.unlockIOS();
       soundEngine.ensureCtx();
-      soundEngine.chime(528);
-      if ((state.audioAmbient || "pad") !== "none") soundEngine.start(state.audioAmbient || "pad");
+      if ((state.audioAmbient || "none") !== "none") soundEngine.start(state.audioAmbient || "none");
       else soundEngine.stop();
-      speakCurrentLine(sid);
+
+      // Pistes studio -> vrai fichier MP3 voix féminine douce (aucune voix robot !)
+      if (!track.custom) {
+        const a = ensureAudioEl();
+        audioPlayer.usingMp3 = true;
+        const rate = Math.max(0.75, Math.min(1.25, Number(state.audioRate || 1)));
+        const sources = [`audio/${track.id}.mp3`, `./${track.id}.mp3`];
+        let attempt = 0;
+        const trySource = () => {
+          if (sid !== audioPlayer.sessionId) return;
+          a.src = sources[attempt];
+          a.playbackRate = rate;
+          a.currentTime = 0;
+          a.volume = 1.0;
+          const p = a.play();
+          if (p && p.catch) {
+            p.catch(() => {
+              if (sid !== audioPlayer.sessionId) return;
+              attempt++;
+              if (attempt < sources.length) { trySource(); return; }
+              // Si le fichier MP3 n'est pas accessible (ex. aperçu sans dossier audio/) -> ambiance + lecture guidée douce (jamais de voix robot !)
+              audioPlayer.usingMp3 = false;
+              audioPlayer.guidedFallback = true;
+              setAudioDiag("Fichier MP3 non trouvé dans cet aperçu : ambiance sonore + lecture guidée actives. Dépose le dossier audio/ (ou les .mp3) sur GitHub pour la voix studio sur ton iPhone !");
+              renderAudioUI();
+              playGuidedLine(sid);
+            });
+          }
+        };
+        trySource();
+        updateMediaSession(track);
+        renderAudioUI();
+        return;
+      }
+
+      // Piste d'affirmations perso -> ambiance douce + lecture guidée poétique
+      audioPlayer.usingMp3 = false;
+      audioPlayer.guidedFallback = true;
+      soundEngine.chime(528);
+      renderAudioUI();
+      playGuidedLine(sid);
     }
     function toggleAudioPlayPause() {
       if (audioPlayer.playing && !audioPlayer.paused) {
         audioPlayer.paused = true;
-        audioPlayer.sessionId++;
         clearAudioTimers();
-        stopSpeechSafe();
+        if (audioPlayer.usingMp3 && audioPlayer.el) { try { audioPlayer.el.pause(); } catch (e) {} }
         soundEngine.stop();
         renderAudioUI();
       } else if (audioPlayer.playing && audioPlayer.paused) {
         audioPlayer.paused = false;
-        audioPlayer.sessionId++;
-        const sid = audioPlayer.sessionId;
         soundEngine.ensureCtx();
-        if ((state.audioAmbient || "pad") !== "none") soundEngine.start(state.audioAmbient || "pad");
-        speakCurrentLine(sid);
+        if ((state.audioAmbient || "none") !== "none") soundEngine.start(state.audioAmbient || "none");
+        if (audioPlayer.usingMp3 && audioPlayer.el) {
+          const p = audioPlayer.el.play();
+          if (p && p.catch) p.catch(() => {});
+        } else {
+          playGuidedLine(audioPlayer.sessionId);
+        }
+        renderAudioUI();
       } else {
         startAudioTrack(audioPlayer.currentId, false);
       }
     }
-    function stepAudioLine(delta) {
+    function stepAudioLine(deltaSec) {
+      if (audioPlayer.usingMp3 && audioPlayer.el && isFinite(audioPlayer.el.duration)) {
+        audioPlayer.el.currentTime = Math.max(0, Math.min(audioPlayer.el.duration - 0.2, (audioPlayer.el.currentTime || 0) + deltaSec));
+        syncSubtitleToTime(audioPlayer.el.currentTime);
+        updateAudioProgressOnly();
+        return;
+      }
       const track = currentAudio();
-      audioPlayer.lineIdx = Math.max(0, Math.min(track.lines.length - 1, audioPlayer.lineIdx + delta));
+      const step = deltaSec < 0 ? -1 : 1;
+      audioPlayer.lineIdx = Math.max(0, Math.min(track.lines.length - 1, audioPlayer.lineIdx + step));
       if (audioPlayer.playing && !audioPlayer.paused) {
-        audioPlayer.sessionId++;
         clearAudioTimers();
-        stopSpeechSafe();
-        speakCurrentLine(audioPlayer.sessionId);
+        playGuidedLine(audioPlayer.sessionId);
       } else {
         renderAudioUI();
       }
     }
-    function recommendedAudioForNow() {
+    function testAudioHardware() {
+      soundEngine.playHtmlChime(0.75);
+      soundEngine.ensureCtx();
+      soundEngine.chime(528);
+      startAudioTrack(audioPlayer.currentId, true);
+    }
+
+        function recommendedAudioForNow() {
       const { W, awake } = rhythm();
       const d = new Date();
       const since = (d.getHours() * 60 + d.getMinutes() - W + 1440) % 1440;
@@ -5333,25 +5437,31 @@
       const wave = document.getElementById("audio-wave");
       wave.classList.toggle("playing", activePlay || audioPlayer.ambientSolo);
 
-      const line = track.lines[audioPlayer.lineIdx] || track.lines[0] || "";
+      const cues = AUDIO_TIMINGS[track.id];
+      const line = (audioPlayer.usingMp3 && cues && cues[audioPlayer.lineIdx]) ? cues[audioPlayer.lineIdx].txt : (track.lines[audioPlayer.lineIdx] || track.lines[0] || "");
       document.getElementById("audio-live-line").textContent = `« ${line} »`;
-      const pct = track.lines.length ? Math.round(((audioPlayer.lineIdx + (activePlay ? 1 : 0)) / track.lines.length) * 100) : 0;
-      document.getElementById("audio-progress").style.width = `${Math.min(100, pct)}%`;
-      document.getElementById("audio-line-pos").textContent = activePlay
-        ? `Phrase ${audioPlayer.lineIdx + 1} / ${track.lines.length}`
-        : audioPlayer.paused
-          ? `En pause · phrase ${audioPlayer.lineIdx + 1} / ${track.lines.length}`
-          : audioPlayer.ambientSolo
-            ? "Ambiance sonore en cours"
-            : `${track.lines.length} phrases · prêt à écouter`;
+      const seekEl = document.getElementById("audio-seek");
+      if (audioPlayer.usingMp3 && audioPlayer.el) {
+        updateAudioProgressOnly();
+      } else {
+        const pct = track.lines.length ? Math.round(((audioPlayer.lineIdx + (activePlay ? 1 : 0)) / track.lines.length) * 1000) : 0;
+        if (seekEl) seekEl.value = String(Math.min(1000, pct));
+        document.getElementById("audio-line-pos").textContent = activePlay
+          ? `Phrase ${audioPlayer.lineIdx + 1} / ${track.lines.length}`
+          : audioPlayer.paused
+            ? `En pause · phrase ${audioPlayer.lineIdx + 1} / ${track.lines.length}`
+            : audioPlayer.ambientSolo
+              ? "Ambiance sonore en cours"
+              : `${track.duration} · prêt à écouter`;
+      }
       document.getElementById("audio-mode-note").textContent = audioPlayer.guidedFallback
-        ? "Lecture guidée + ambiance"
-        : activePlay ? "Voix douce active" : "";
+        ? "Ambiance douce + lecture guidée"
+        : track.custom ? "Mes affirmations" : "Voix féminine studio";
 
       document.getElementById("btn-audio-play").textContent = activePlay ? "❚❚ Pause" : audioPlayer.paused ? "▶ Reprendre" : "▶ Écouter";
 
       // Ambient pills
-      const curAmb = state.audioAmbient || "pad";
+      const curAmb = state.audioAmbient || "none";
       const ambWrap = document.getElementById("audio-ambient-pills");
       ambWrap.innerHTML = AUDIO_AMBIENTS.map(a => {
         const on = a.id === curAmb;
@@ -5375,17 +5485,8 @@
       document.getElementById("audio-rate").value = String(state.audioRate || "0.93");
       document.getElementById("audio-autonext").checked = !!state.audioAutoNext;
 
-      // Voices dropdown
-      const frVoices = getFrenchVoices();
       const vWrap = document.getElementById("audio-voice-wrap");
-      const vSel = document.getElementById("audio-voice");
-      if (frVoices.length) {
-        vWrap.classList.remove("hidden");
-        const chosen = pickFrenchVoice();
-        vSel.innerHTML = frVoices.map(v => `<option value="${escapeHtml(v.name)}" ${chosen && chosen.name === v.name ? "selected" : ""}>${escapeHtml(v.name.replace(/\s*\(.*?\)\s*/g, ""))}</option>`).join("");
-      } else {
-        vWrap.classList.add("hidden");
-      }
+      if (vWrap) vWrap.classList.add("hidden");
 
       // Floating mini-bar when playing on another tab
       const bar = document.getElementById("audio-mini-bar");
@@ -5880,6 +5981,7 @@
       breathState.running = true;
       breathState.elapsed = 0;
       if (breathState.sound) {
+        soundEngine.playHtmlChime(0.45);
         soundEngine.ensureCtx();
         if (!audioPlayer.playing && !audioPlayer.ambientSolo) soundEngine.start("breath");
       }
@@ -6486,8 +6588,16 @@
 
     // Studio Audio
     document.getElementById("btn-audio-play").addEventListener("click", toggleAudioPlayPause);
-    document.getElementById("btn-audio-prev").addEventListener("click", () => stepAudioLine(-1));
-    document.getElementById("btn-audio-next").addEventListener("click", () => stepAudioLine(1));
+    document.getElementById("btn-audio-test").addEventListener("click", testAudioHardware);
+    document.getElementById("btn-audio-prev").addEventListener("click", () => stepAudioLine(-10));
+    document.getElementById("btn-audio-next").addEventListener("click", () => stepAudioLine(10));
+    document.getElementById("audio-seek").addEventListener("input", e => {
+      if (audioPlayer.usingMp3 && audioPlayer.el && isFinite(audioPlayer.el.duration) && audioPlayer.el.duration > 0) {
+        audioPlayer.el.currentTime = (Number(e.target.value) / 1000) * audioPlayer.el.duration;
+        syncSubtitleToTime(audioPlayer.el.currentTime);
+        updateAudioProgressOnly();
+      }
+    });
     document.getElementById("btn-audio-stop").addEventListener("click", stopAudioAll);
     document.getElementById("btn-audio-eyes").addEventListener("click", () => {
       state.nightMode = !state.nightMode;
@@ -6509,6 +6619,7 @@
         const mode = (state.audioAmbient && state.audioAmbient !== "none") ? state.audioAmbient : "pad";
         state.audioAmbient = mode;
         audioPlayer.ambientSolo = true;
+        soundEngine.playHtmlChime(0.4);
         soundEngine.ensureCtx();
         soundEngine.start(mode);
         saveState();
@@ -6522,6 +6633,7 @@
     });
     document.getElementById("audio-rate").addEventListener("change", e => {
       state.audioRate = e.target.value;
+      if (audioPlayer.el) audioPlayer.el.playbackRate = Math.max(0.75, Math.min(1.25, Number(state.audioRate || 1)));
       saveState();
     });
     document.getElementById("audio-autonext").addEventListener("change", e => {
@@ -6557,11 +6669,7 @@
       startAudioTrack(id, true);
       showToast("Ton audio perso est prêt et en lecture !");
     });
-    try {
-      if ("speechSynthesis" in window && "onvoiceschanged" in window.speechSynthesis) {
-        window.speechSynthesis.onvoiceschanged = () => renderAudioUI();
-      }
-    } catch (e) {}
+
 
     document.getElementById("btn-traps-night-audio").addEventListener("click", () => {
       state.nightMode = true; saveState(); applyComfort();
@@ -6679,10 +6787,12 @@
     // ============================================================
     // INIT
     // ============================================================
+    const isEmbed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+    if (isEmbed) document.documentElement.classList.add("in-embed");
     rolloverPlantsIfNeeded();
     renderAll();
     setActiveTab(state.activeTab || "today");
-    if (!state.onboarded && state.completedDays.length === 0) openOnboarding();
+    if (!isEmbed && !state.onboarded && state.completedDays.length === 0) openOnboarding();
     checkReminders();
     setInterval(() => { renderRhythm(); checkReminders(); }, 60000);
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

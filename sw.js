@@ -1,4 +1,4 @@
-const CACHE = "allure-maman-v6";
+const CACHE = "allure-maman-v8";
 const LOCAL_ASSETS = ["./", "./index.html", "./manifest.json", "./apple-touch-icon.png", "./icon-512.png"];
 const TAILWIND_URL = "https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js";
 
